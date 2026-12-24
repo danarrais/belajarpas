@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --color-canvas: #FAF8F5;
+  --color-surface: #FFFFFF;
+  --color-ink: #2E3330;
+  --color-muted: #6B726E;
+  --color-line: #E8E5E0;
+  --color-primary: #5F8D7E;
+  --color-primary-dark: #4E786A;
+  --color-primary-soft: #E7F1EC;
+  --color-danger: #C25B53;
+  --color-danger-soft: #FDECEA;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-3 ring-primary/50 ring-offset-2 ring-offset-canvas;
+  }
+}
+
+.card-shadow {
+  box-shadow: 0 1px 2px rgba(46, 51, 48, 0.04), 0 8px 24px rgba(46, 51, 48, 0.05);
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-screen {
+  animation: screen-in 220ms ease-out both;
+}
+
+.animate-bar {
+  transform-origin: left;
+  animation: bar-grow 500ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-screen,
+  .animate-bar {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
