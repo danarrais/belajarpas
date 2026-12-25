@@ -1,140 +1,149 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { QUESTIONS } from './data/questions.js';
 import { calculateResult } from './lib/scoring.js';
 import LandingPage from './components/LandingPage.jsx';
 import QuizScreen from './components/QuizScreen.jsx';
 import IdentityForm from './components/IdentityForm.jsx';
 import ResultScreen from './components/ResultScreen.jsx';
+import ThemeToggle from './components/ThemeToggle.jsx';
 
 const emptyAnswers = () => Array(QUESTIONS.length).fill(null);
 
 export default function App() {
   const [screen, setScreen] = useState('landing');
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [direction, setDirection] = useState('fwd');
   const [answers, setAnswers] = useState(emptyAnswers);
   const [identity, setIdentity] = useState({ nama: '', email: '' });
-  const [advancing, setAdvancing] = useState(false);
-  const timer = useRef(null);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  // Layar form/hasil tanpa jawaban lengkap kembali ke landing.
+  const view = (screen === 'identity' || screen === 'result') && answers.includes(null) ? 'landing' : screen;
 
-  const startQuiz = () => {
-    clearTimeout(timer.current);
-    setAnswers(emptyAnswers());
+  useEffect(() => {
+    const titles = {
+      landing: 'BelajarPas: Kenali Gaya Belajarmu',
+      quiz: `Soal ${currentIndex + 1} dari ${QUESTIONS.length} | BelajarPas`,
+      identity: 'Satu langkah lagi | BelajarPas',
+      result: 'Hasil gaya belajarmu | BelajarPas',
+    };
+    document.title = titles[view];
+  }, [view, currentIndex]);
+
+  const startQuiz = (first) => {
+    const next = emptyAnswers();
+    const answered = typeof first === 'string';
+    if (answered) next[0] = first;
+    setAnswers(next);
     setIdentity({ nama: '', email: '' });
-    setCurrentIndex(0);
-    setAdvancing(false);
+    setCurrentIndex(answered ? 1 : 0);
+    setDirection('fwd');
     setScreen('quiz');
   };
 
   const goHome = () => {
-    clearTimeout(timer.current);
-    setAdvancing(false);
     setScreen('landing');
+    window.scrollTo(0, 0);
   };
 
   const handleAnswer = (style) => {
-    if (advancing) return;
     const next = [...answers];
     next[currentIndex] = style;
     setAnswers(next);
-    setAdvancing(true);
-    timer.current = setTimeout(() => {
-      setAdvancing(false);
-      if (currentIndex < QUESTIONS.length - 1) setCurrentIndex(currentIndex + 1);
-      else setScreen('identity');
-    }, 180);
+  };
+
+  const goNext = () => {
+    setDirection('fwd');
+    if (currentIndex < QUESTIONS.length - 1) setCurrentIndex(currentIndex + 1);
+    else setScreen('identity');
   };
 
   const goBack = () => {
-    clearTimeout(timer.current);
-    setAdvancing(false);
-    if (screen === 'quiz' && currentIndex > 0) setCurrentIndex(currentIndex - 1);
-    else setScreen('landing');
-  };
-
-  const handleIdentitySubmit = (data) => {
-    setIdentity(data);
-    setScreen('result');
+    setDirection('back');
+    setCurrentIndex(currentIndex - 1);
   };
 
   const result = calculateResult(answers);
-  const screenKey = screen === 'quiz' ? `quiz-${currentIndex}` : screen;
+  const screenKey = view === 'quiz' ? `quiz-${currentIndex}` : view;
+  const anim = view === 'quiz' ? (direction === 'back' ? 'animate-slide-back' : 'animate-slide-fwd') : 'animate-screen';
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas">
-      <header className="sticky top-0 z-10 border-b border-line/80 bg-canvas/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <button
-            type="button"
-            onClick={goHome}
-            className="flex items-center gap-2 rounded-lg text-lg font-bold tracking-tight text-ink"
-          >
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary-soft text-primary">
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
-                <path d="M4 7.5 12 4l8 3.5-8 3.5-8-3.5Z" strokeLinejoin="round" />
-                <path d="M6.5 10.5v4.2c0 1.4 2.5 2.8 5.5 2.8s5.5-1.4 5.5-2.8v-4.2" strokeLinecap="round" />
-              </svg>
-            </span>
-            BelajarPas
+    <div className="flex min-h-dvh flex-col bg-bg">
+      <header className="sticky top-0 z-10 border-b border-line bg-bg">
+        <div className="wrap flex h-16 items-center justify-between gap-3">
+          <button type="button" onClick={goHome} className="min-h-11 rounded-md px-1 font-display text-xl font-bold">
+            Belajar<span className="text-primary">Pas</span>
           </button>
 
-          {screen === 'landing' ? (
-            <nav className="flex items-center gap-5 text-sm font-medium text-muted">
-              <a href="#gaya-belajar" className="hidden rounded-md hover:text-ink sm:inline">Gaya Belajar</a>
-              <a href="#cara-kerja" className="hidden rounded-md hover:text-ink sm:inline">Cara Kerja</a>
-              <button
-                type="button"
-                onClick={startQuiz}
-                className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:-translate-y-px hover:bg-primary-dark active:translate-y-0"
-              >
-                Mulai Kuis
-              </button>
-            </nav>
-          ) : (
-            <button
-              type="button"
-              onClick={goHome}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-ink"
-            >
-              Keluar
-            </button>
-          )}
+          <nav className="flex items-center gap-1 sm:gap-3">
+            {view === 'landing' ? (
+              <>
+                <a href="#gaya-belajar" className="hidden min-h-11 items-center px-2 font-medium text-muted hover:text-ink md:inline-flex">
+                  Gaya belajar
+                </a>
+                <a href="#alur" className="hidden min-h-11 items-center px-2 font-medium text-muted hover:text-ink md:inline-flex">
+                  Alur
+                </a>
+                <ThemeToggle />
+                <button type="button" onClick={() => startQuiz()} className="btn btn-primary">
+                  Mulai Kuis
+                </button>
+              </>
+            ) : (
+              <>
+                <ThemeToggle />
+                <button type="button" onClick={goHome} className="btn btn-text">
+                  Keluar ke beranda
+                </button>
+              </>
+            )}
+          </nav>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-12 pt-8 sm:px-6 sm:pt-12 lg:px-8">
-        <div key={screenKey} className="animate-screen">
-          {screen === 'landing' && <LandingPage onStart={startQuiz} />}
-          {screen === 'quiz' && (
-            <div className="mx-auto max-w-2xl">
-              <QuizScreen
-                question={QUESTIONS[currentIndex]}
-                index={currentIndex}
-                total={QUESTIONS.length}
-                selected={answers[currentIndex]}
-                disabled={advancing}
-                onAnswer={handleAnswer}
-                onBack={goBack}
-              />
-            </div>
-          )}
-          {screen === 'identity' && (
-            <div className="mx-auto max-w-2xl">
-              <IdentityForm identity={identity} onSubmit={handleIdentitySubmit} onBack={goBack} />
-            </div>
-          )}
-          {screen === 'result' && (
-            <div className="mx-auto max-w-2xl">
-              <ResultScreen result={result} identity={identity} onRestart={startQuiz} onHome={goHome} />
+      <main className="flex-1">
+        <div key={screenKey} className={anim}>
+          {view === 'landing' && <LandingPage onStart={startQuiz} />}
+          {view !== 'landing' && (
+            <div className="mx-auto w-full max-w-[640px] px-5 py-8 md:px-8 md:py-12">
+              {view === 'quiz' && (
+                <QuizScreen
+                  question={QUESTIONS[currentIndex]}
+                  index={currentIndex}
+                  total={QUESTIONS.length}
+                  selected={answers[currentIndex]}
+                  onAnswer={handleAnswer}
+                  onNext={goNext}
+                  onBack={goBack}
+                  onExit={goHome}
+                />
+              )}
+              {view === 'identity' && (
+                <IdentityForm
+                  identity={identity}
+                  onSubmit={(data) => {
+                    setIdentity(data);
+                    setScreen('result');
+                  }}
+                  onBack={() => {
+                    setDirection('back');
+                    setScreen('quiz');
+                  }}
+                />
+              )}
+              {view === 'result' && (
+                <ResultScreen result={result} identity={identity} onRestart={() => startQuiz()} onHome={goHome} />
+              )}
             </div>
           )}
         </div>
       </main>
 
-      <footer className="border-t border-line/80 py-6">
-        <p className="mx-auto max-w-5xl px-4 text-center text-xs text-muted sm:px-6 lg:px-8">
-          BelajarPas · Hasil refleksi ringan, bukan tes psikologi. Identitas tidak disimpan atau dikirim.
+      <footer className="border-t border-line py-6">
+        <p className="wrap text-sm text-muted">
+          <span className="font-display font-bold text-ink">
+            Belajar<span className="text-primary">Pas</span>
+          </span>{' '}
+          adalah proyek demo. Nama dan email yang kamu isi tidak disimpan.
         </p>
       </footer>
     </div>

@@ -1,112 +1,109 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { WarningIcon } from './icons.jsx';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function FieldError({ id, children }) {
+  return (
+    <p id={id} role="alert" className="mt-2 flex items-start gap-2 text-sm font-medium text-danger">
+      <WarningIcon className="mt-0.5 size-4 shrink-0" />
+      {children}
+    </p>
+  );
+}
 
 export default function IdentityForm({ identity, onSubmit, onBack }) {
   const [nama, setNama] = useState(identity.nama);
   const [email, setEmail] = useState(identity.email);
   const [errors, setErrors] = useState({});
+  const titleRef = useRef(null);
   const namaRef = useRef(null);
   const emailRef = useRef(null);
 
+  useEffect(() => {
+    titleRef.current?.focus();
+  }, []);
+
   const handleSubmit = (event) => {
     event.preventDefault();
-    const nextErrors = {};
-    if (nama.trim().length < 2) nextErrors.nama = 'Masukkan nama minimal 2 karakter.';
-    if (!EMAIL_PATTERN.test(email.trim())) nextErrors.email = 'Masukkan alamat email yang valid.';
+    const next = {};
+    if (!nama.trim()) next.nama = 'Nama belum diisi. Tulis nama panggilanmu.';
+    if (!EMAIL_PATTERN.test(email.trim())) next.email = 'Email belum benar. Contoh: nama@email.com';
 
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) {
-      (nextErrors.nama ? namaRef : emailRef).current?.focus();
+    setErrors(next);
+    if (next.nama || next.email) {
+      (next.nama ? namaRef : emailRef).current?.focus();
       return;
     }
     onSubmit({ nama: nama.trim(), email: email.trim() });
   };
 
+  const inputClass = (bad) =>
+    `mt-2 h-12 w-full rounded-sm bg-surface px-4 text-ink placeholder:text-muted ${
+      bad ? 'border-2 border-danger' : 'border-[1.5px] border-control'
+    }`;
+
   return (
     <div>
-      <span className="inline-flex rounded-full bg-primary-soft px-3.5 py-1.5 text-xs font-semibold text-primary-dark">
-        HAMPIR SELESAI
-      </span>
-      <h1 className="mt-5 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-        Siapa yang akan menerima hasil ini?
+      <h1 ref={titleRef} tabIndex={-1} className="t-h2 outline-none focus:outline-none">
+        Satu langkah lagi.
       </h1>
-      <p className="mt-2 text-sm text-muted sm:text-base">
-        Isi nama dan email dulu, lalu hasil gaya belajarmu akan langsung ditampilkan.
-      </p>
+      <p className="mt-3 text-lg text-muted">Isi nama dan emailmu untuk membuka hasilnya.</p>
 
-      <form noValidate onSubmit={handleSubmit} className="card-shadow mt-8 rounded-3xl border border-line bg-surface p-6 sm:p-9">
+      <form noValidate onSubmit={handleSubmit} className="mt-8">
         <div>
-          <label htmlFor="nama" className="block text-sm font-semibold text-ink">Nama</label>
+          <label htmlFor="nama" className="block font-semibold">
+            Nama
+          </label>
           <input
             ref={namaRef}
             id="nama"
             name="nama"
             type="text"
             autoComplete="name"
-            placeholder="Nama lengkap"
+            placeholder="Nama panggilanmu"
             value={nama}
-            onChange={(e) => {
-              setNama(e.target.value);
-              if (errors.nama) setErrors((prev) => ({ ...prev, nama: undefined }));
-            }}
+            onChange={(e) => setNama(e.target.value)}
             aria-invalid={Boolean(errors.nama)}
             aria-describedby={errors.nama ? 'nama-error' : undefined}
-            className={`mt-2 w-full rounded-xl border bg-canvas/50 px-4 py-3 text-sm text-ink placeholder:text-muted/70 transition-colors focus:bg-surface ${
-              errors.nama ? 'border-danger' : 'border-line focus:border-primary'
-            }`}
+            className={inputClass(errors.nama)}
           />
-          {errors.nama && (
-            <p id="nama-error" role="alert" className="mt-2 text-xs font-medium text-danger">{errors.nama}</p>
-          )}
+          {errors.nama && <FieldError id="nama-error">{errors.nama}</FieldError>}
         </div>
 
         <div className="mt-5">
-          <label htmlFor="email" className="block text-sm font-semibold text-ink">Email</label>
+          <label htmlFor="email" className="block font-semibold">
+            Email
+          </label>
           <input
             ref={emailRef}
             id="email"
             name="email"
             type="email"
+            inputMode="email"
             autoComplete="email"
             placeholder="nama@email.com"
             value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
-            }}
+            onChange={(e) => setEmail(e.target.value)}
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? 'email-error' : 'identity-note'}
-            className={`mt-2 w-full rounded-xl border bg-canvas/50 px-4 py-3 text-sm text-ink placeholder:text-muted/70 transition-colors focus:bg-surface ${
-              errors.email ? 'border-danger' : 'border-line focus:border-primary'
-            }`}
+            className={inputClass(errors.email)}
           />
-          {errors.email && (
-            <p id="email-error" role="alert" className="mt-2 text-xs font-medium text-danger">{errors.email}</p>
-          )}
+          {errors.email && <FieldError id="email-error">{errors.email}</FieldError>}
         </div>
 
-        <p id="identity-note" className="mt-5 rounded-xl bg-primary-soft/70 px-4 py-3 text-xs leading-relaxed text-primary-dark">
-          Nama dan email hanya dipakai untuk menampilkan hasil di halaman ini. Tidak disimpan dan tidak dikirim ke mana pun.
+        <p id="identity-note" className="mt-5 text-sm text-muted">
+          Hanya dipakai untuk menampilkan namamu di halaman hasil. Tidak disimpan dan tidak dikirim ke mana pun.
         </p>
 
-        <button
-          type="submit"
-          className="mt-6 w-full rounded-xl bg-primary px-5 py-3.5 text-sm font-semibold text-white transition-all duration-150 hover:-translate-y-px hover:bg-primary-dark active:translate-y-0"
-        >
-          Lihat Hasil
+        <button type="submit" className="btn btn-primary mt-6 w-full sm:w-auto">
+          Lihat Hasil Gaya Belajarku
         </button>
       </form>
 
-      <div className="mt-5">
-        <button
-          type="button"
-          onClick={onBack}
-          className="rounded-xl px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-ink"
-        >
-          ← Kembali ke Pertanyaan 8
-        </button>
-      </div>
+      <button type="button" onClick={onBack} className="btn btn-text mt-4 -ml-2">
+        Kembali ke soal 8
+      </button>
     </div>
   );
 }

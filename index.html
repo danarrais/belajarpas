@@ -3,21 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>BelajarPas — Kenali Gaya Belajarmu</title>
+    <meta name="color-scheme" content="light dark" />
+    <title>BelajarPas: Kenali Gaya Belajarmu</title>
     <meta
       name="description"
       content="Kuis 8 pertanyaan untuk siswa SMA dan mahasiswa mengenali gaya belajar Visual, Auditori, atau Kinestetik, lengkap dengan tips singkat."
     />
-    <meta property="og:title" content="BelajarPas — Kenali Gaya Belajarmu" />
+    <meta property="og:title" content="BelajarPas: Kenali Gaya Belajarmu" />
     <meta
       property="og:description"
       content="8 pertanyaan, ±2 menit. Temukan gaya belajar dominanmu dan tips yang bisa langsung dipraktikkan."
     />
     <meta property="og:type" content="website" />
+    <script>
+      try {
+        var t = localStorage.getItem('bp-theme');
+        if (t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
   </head>

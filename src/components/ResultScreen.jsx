@@ -1,88 +1,82 @@
+import { useEffect, useRef } from 'react';
 import { STYLE_ORDER, STYLES } from '../data/results.js';
+import { CheckIcon, STYLE_ICONS } from './icons.jsx';
 
 export default function ResultScreen({ result, identity, onRestart, onHome }) {
-  const { dominant, scores, percentages } = result;
+  const { dominant, scores, total } = result;
   const style = STYLES[dominant];
+  const Icon = STYLE_ICONS[dominant];
+  const titleRef = useRef(null);
+
+  useEffect(() => {
+    titleRef.current?.focus();
+  }, []);
 
   return (
     <div>
-      <p className="text-sm font-medium text-muted">Hai, {identity.nama}!</p>
+      <div className="keping border border-line bg-surface p-6 sm:p-9">
+        <p className="break-words text-muted">Halo, {identity.nama}. Gaya belajarmu cenderung:</p>
 
-      <div
-        className="mt-4 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold tracking-wide"
-        style={{ backgroundColor: style.soft, color: style.badgeText }}
-      >
-        <span className="h-2 w-2 rounded-full" style={{ backgroundColor: style.accent }} />
-        GAYA BELAJARMU: {style.label.toUpperCase()}
-      </div>
+        <div className="mt-4 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
+          <Icon className="size-16 shrink-0 text-primary sm:size-24" />
+          <div>
+            <h1 ref={titleRef} tabIndex={-1} className="t-h1 break-words outline-none focus:outline-none">
+              {style.label}
+            </h1>
+            <span className="mt-3 inline-block rounded-sm bg-accent-tint px-3 py-1 text-sm font-semibold text-ink">
+              Paling dominan
+            </span>
+          </div>
+        </div>
 
-      <h1 className="mt-5 text-[clamp(1.75rem,4vw,2.5rem)] font-bold leading-tight tracking-tight text-ink">
-        {style.tagline}
-      </h1>
-      <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">{style.description}</p>
+        <p className="mt-6 max-w-prose text-lg leading-relaxed">{style.description}</p>
 
-      <section className="card-shadow mt-8 rounded-3xl border border-line bg-surface p-6 sm:p-8" aria-label="Proporsi jawaban">
-        <h2 className="text-sm font-semibold text-ink">Proporsi jawabanmu</h2>
-        <div className="mt-5 space-y-4">
-          {STYLE_ORDER.map((key) => {
-            const item = STYLES[key];
+        <h2 className="mt-10 font-display text-xl font-semibold">Rincian jawabanmu</h2>
+        <ul className="mt-4 space-y-4">
+          {STYLE_ORDER.map((key, i) => {
+            const isDominant = key === dominant;
             return (
-              <div key={key}>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium text-ink">{item.label}</span>
-                  <span className="text-muted">{scores[key]}/8 · {percentages[key]}%</span>
+              <li key={key}>
+                <div className="flex justify-between gap-4 text-sm">
+                  <span className="font-semibold">{STYLES[key].label}</span>
+                  <span className="text-muted">
+                    {scores[key]} dari {total} jawaban
+                  </span>
                 </div>
-                <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-canvas">
+                <div className="mt-2 h-2.5 overflow-hidden rounded-sm bg-tint">
                   <div
-                    className="animate-bar h-full rounded-full"
-                    style={{ width: `${percentages[key]}%`, backgroundColor: item.accent }}
+                    className={`animate-bar h-full rounded-sm ${isDominant ? 'bg-accent' : 'bg-primary'}`}
+                    style={{ width: `${(scores[key] / total) * 100}%`, animationDelay: `${i * 80}ms` }}
                   />
                 </div>
-              </div>
+              </li>
             );
           })}
-        </div>
-      </section>
+        </ul>
 
-      <section
-        className="mt-5 rounded-3xl border p-6 sm:p-8"
-        style={{ backgroundColor: style.soft, borderColor: `${style.accent}33` }}
-      >
-        <h2 className="text-base font-bold text-ink">Tips belajar untukmu</h2>
+        <h2 className="mt-10 font-display text-xl font-semibold">Empat hal yang bisa kamu coba</h2>
         <ol className="mt-4 space-y-3">
-          {style.tips.map((tip, i) => (
-            <li key={tip} className="flex items-start gap-3 text-sm leading-relaxed text-ink">
-              <span
-                className="grid h-6 w-6 shrink-0 place-items-center rounded-lg text-xs font-bold text-white"
-                style={{ backgroundColor: style.accent }}
-              >
-                {i + 1}
-              </span>
+          {style.tips.map((tip) => (
+            <li key={tip} className="flex gap-3">
+              <CheckIcon className="mt-1 size-5 shrink-0 text-primary" />
               <span>{tip}</span>
             </li>
           ))}
         </ol>
-      </section>
 
-      <div className="mt-8 flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={onRestart}
-          className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition-all duration-150 hover:-translate-y-px hover:bg-primary-dark active:translate-y-0"
-        >
+        <p className="mt-10 max-w-prose text-sm text-muted">
+          Ini gambaran kecenderungan dari jawabanmu, bukan diagnosis. Menggabungkan beberapa cara belajar sering lebih efektif.
+        </p>
+      </div>
+
+      <div className="mt-8 flex flex-wrap gap-3">
+        <button type="button" onClick={onRestart} className="btn btn-primary">
           Ulangi Kuis
         </button>
-        <button
-          type="button"
-          onClick={onHome}
-          className="rounded-xl border border-line bg-surface px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-canvas"
-        >
-          Kembali ke Beranda
+        <button type="button" onClick={onHome} className="btn btn-secondary">
+          Kembali ke beranda
         </button>
       </div>
-      <p className="mt-4 text-xs text-muted">
-        Nama dan email yang kamu isi tidak disimpan atau dikirim.
-      </p>
     </div>
   );
 }
