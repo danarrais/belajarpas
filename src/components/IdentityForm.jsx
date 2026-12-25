@@ -61,6 +61,7 @@ export default function IdentityForm({ identity, onSubmit, onBack }) {
             name="nama"
             type="text"
             autoComplete="name"
+            maxLength={80}
             placeholder="Nama panggilanmu"
             value={nama}
             onChange={(e) => setNama(e.target.value)}
@@ -82,6 +83,7 @@ export default function IdentityForm({ identity, onSubmit, onBack }) {
             type="email"
             inputMode="email"
             autoComplete="email"
+            maxLength={120}
             placeholder="nama@email.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}

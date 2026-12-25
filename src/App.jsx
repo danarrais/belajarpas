@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { QUESTIONS } from './data/questions.js';
+import { STYLE_ORDER } from './data/results.js';
 import { calculateResult } from './lib/scoring.js';
 import LandingPage from './components/LandingPage.jsx';
 import QuizScreen from './components/QuizScreen.jsx';
@@ -31,7 +32,7 @@ export default function App() {
 
   const startQuiz = (first) => {
     const next = emptyAnswers();
-    const answered = typeof first === 'string';
+    const answered = typeof first === 'string' && STYLE_ORDER.includes(first);
     if (answered) next[0] = first;
     setAnswers(next);
     setIdentity({ nama: '', email: '' });
@@ -68,6 +69,9 @@ export default function App() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-bg">
+      <a href="#main" className="absolute -left-[9999px] top-auto z-50 rounded-md bg-surface px-4 py-3 font-semibold text-ink focus:fixed focus:left-4 focus:top-4">
+        Lewati ke konten
+      </a>
       <header className="sticky top-0 z-10 border-b border-line bg-bg">
         <div className="wrap flex h-16 items-center justify-between gap-3">
           <button type="button" onClick={goHome} className="min-h-11 rounded-md px-1 font-display text-xl font-bold">
@@ -100,7 +104,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1">
         <div key={screenKey} className={anim}>
           {view === 'landing' && <LandingPage onStart={startQuiz} />}
           {view !== 'landing' && (
