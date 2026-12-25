@@ -147,7 +147,7 @@ export default function App() {
           <span className="font-display font-bold text-ink">
             Belajar<span className="text-primary">Pas</span>
           </span>{' '}
-          adalah proyek demo. Nama dan email yang kamu isi tidak disimpan.
+          · Kenali gaya belajarmu. © 2026
         </p>
       </footer>
     </div>
